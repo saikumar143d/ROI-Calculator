@@ -8,7 +8,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Lucide Icons via CDN -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Custom Tailwind Configuration to match the React theme -->
+    <!-- Custom Tailwind Configuration -->
     <script>
         tailwind.config = {
             theme: {
@@ -20,17 +20,6 @@
             }
         }
     </script>
-    <style>
-        /* Hide arrows on number inputs */
-        input[type="number"]::-webkit-inner-spin-button,
-        input[type="number"]::-webkit-outer-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-        input[type="number"] {
-            -moz-appearance: textfield;
-        }
-    </style>
 </head>
 <body class="bg-slate-50 text-slate-900 font-sans min-h-screen p-4 md:p-8">
 
@@ -43,7 +32,6 @@
             </div>
             <div>
                 <h1 class="text-3xl font-bold text-slate-900">Retail ROI Analytics</h1>
-                <p class="text-slate-500 mt-1">Calculate expenses, margins, and target profitability in INR.</p>
             </div>
         </div>
 
@@ -53,43 +41,73 @@
             <div class="lg:col-span-7 space-y-6">
                 
                 <!-- Fixed Expenses Card -->
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col">
                     <h2 class="text-xl font-semibold mb-4 flex items-center gap-2 text-slate-800">
                         <i data-lucide="building-2" class="text-indigo-500 w-5 h-5"></i> Fixed Expenses
                     </h2>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
                         <div class="flex flex-col gap-1.5">
-                            <label class="text-sm font-medium text-slate-700 flex items-center gap-2">
+                            <label class="text-sm font-medium text-slate-700 flex items-center gap-2 h-6">
                                 <i data-lucide="building-2" class="text-slate-400 w-4 h-4"></i> Property & Infra Rent
                             </label>
                             <div class="relative">
                                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500 font-medium">₹</div>
-                                <input type="number" id="rent" placeholder="0.00" class="calc-input w-full rounded-lg border border-slate-200 bg-white px-3 py-2 pl-7 text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all">
+                                <input type="text" inputmode="decimal" id="rent" placeholder="0.00" class="calc-input currency-input w-full rounded-lg border border-slate-200 bg-white px-3 py-2 pl-7 text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all">
                             </div>
                         </div>
-                        <div class="flex flex-col gap-1.5">
-                            <label class="text-sm font-medium text-slate-700 flex items-center gap-2">
-                                <i data-lucide="users" class="text-slate-400 w-4 h-4"></i> Staff Salary
-                            </label>
-                            <div class="relative">
+
+                        <!-- DYNAMIC STAFF SALARY SECTION -->
+                        <div class="flex flex-col gap-1.5 row-span-2">
+                            <div class="flex justify-between items-center h-6">
+                                <label class="text-sm font-medium text-slate-700 flex items-center gap-2">
+                                    <i data-lucide="users" class="text-slate-400 w-4 h-4"></i> Staff Salary
+                                </label>
+                                <!-- Mode Switcher -->
+                                <div class="bg-slate-100 p-0.5 rounded-md flex text-[10px] font-bold text-slate-500 border border-slate-200">
+                                    <button id="btn-mode-total" class="px-2 py-1 rounded bg-white shadow-sm text-indigo-600 transition-all" onclick="setSalaryMode('total')">Total</button>
+                                    <button id="btn-mode-detailed" class="px-2 py-1 rounded hover:text-slate-700 transition-all" onclick="setSalaryMode('detailed')">Detailed</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Total Mode Input -->
+                            <div id="salary-total-container" class="relative">
                                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500 font-medium">₹</div>
-                                <input type="number" id="salary" placeholder="0.00" class="calc-input w-full rounded-lg border border-slate-200 bg-white px-3 py-2 pl-7 text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all">
+                                <input type="text" inputmode="decimal" id="salary" placeholder="Total Amount" class="calc-input currency-input w-full rounded-lg border border-slate-200 bg-white px-3 py-2 pl-7 text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all">
+                            </div>
+
+                            <!-- Detailed Staff Mode Inputs (Dynamic) -->
+                            <div id="salary-detailed-container" class="hidden flex-col gap-2 rounded-lg border border-slate-200 bg-slate-50 p-2">
+                                <div id="staff-list" class="flex flex-col gap-2 max-h-40 overflow-y-auto pr-1 custom-scrollbar">
+                                    <!-- Dynamic rows will be added here via JS -->
+                                </div>
+                                <button type="button" onclick="addStaffRow()" class="mt-1 text-xs flex items-center justify-center gap-1 text-indigo-600 bg-white hover:bg-indigo-50 py-1.5 rounded-md transition-colors border border-indigo-200 border-dashed w-full font-medium">
+                                    <i data-lucide="plus" class="w-3 h-3"></i> Add Employee
+                                </button>
                             </div>
                         </div>
+
                         <div class="flex flex-col gap-1.5">
-                            <label class="text-sm font-medium text-slate-700 flex items-center gap-2">
+                            <label class="text-sm font-medium text-slate-700 flex items-center gap-2 h-6">
                                 <i data-lucide="wifi" class="text-slate-400 w-4 h-4"></i> Internet & Cable
                             </label>
                             <div class="relative">
                                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500 font-medium">₹</div>
-                                <input type="number" id="internet" placeholder="0.00" class="calc-input w-full rounded-lg border border-slate-200 bg-white px-3 py-2 pl-7 text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all">
+                                <input type="text" inputmode="decimal" id="internet" placeholder="0.00" class="calc-input currency-input w-full rounded-lg border border-slate-200 bg-white px-3 py-2 pl-7 text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all">
                             </div>
+                        </div>
+                    </div>
+                    <!-- Fixed Expenses Total Pill -->
+                    <div class="mt-5 pt-4 border-t border-slate-100 flex justify-end">
+                        <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-indigo-50 text-indigo-700 rounded-full font-semibold text-sm border border-indigo-100 shadow-sm transition-all">
+                            <i data-lucide="sigma" class="w-4 h-4 opacity-70"></i>
+                            <span>Total Fixed:</span>
+                            <span id="pill-fixed-total">₹0.00</span>
                         </div>
                     </div>
                 </div>
 
                 <!-- Variable Expenses Card -->
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col">
                     <h2 class="text-xl font-semibold mb-4 flex items-center gap-2 text-slate-800">
                         <i data-lucide="zap" class="text-amber-500 w-5 h-5"></i> Variable Expenses
                     </h2>
@@ -100,7 +118,7 @@
                             </label>
                             <div class="relative">
                                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500 font-medium">₹</div>
-                                <input type="number" id="electricity" placeholder="0.00" class="calc-input w-full rounded-lg border border-slate-200 bg-white px-3 py-2 pl-7 text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all">
+                                <input type="text" inputmode="decimal" id="electricity" placeholder="0.00" class="calc-input currency-input w-full rounded-lg border border-slate-200 bg-white px-3 py-2 pl-7 text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all">
                             </div>
                         </div>
                         <div class="flex flex-col gap-1.5">
@@ -109,7 +127,7 @@
                             </label>
                             <div class="relative">
                                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500 font-medium">₹</div>
-                                <input type="number" id="stationary" placeholder="0.00" class="calc-input w-full rounded-lg border border-slate-200 bg-white px-3 py-2 pl-7 text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all">
+                                <input type="text" inputmode="decimal" id="stationary" placeholder="0.00" class="calc-input currency-input w-full rounded-lg border border-slate-200 bg-white px-3 py-2 pl-7 text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all">
                             </div>
                         </div>
                         <div class="flex flex-col gap-1.5">
@@ -118,25 +136,36 @@
                             </label>
                             <div class="relative">
                                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500 font-medium">₹</div>
-                                <input type="number" id="misc" placeholder="0.00" class="calc-input w-full rounded-lg border border-slate-200 bg-white px-3 py-2 pl-7 text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all">
+                                <input type="text" inputmode="decimal" id="misc" placeholder="0.00" class="calc-input currency-input w-full rounded-lg border border-slate-200 bg-white px-3 py-2 pl-7 text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all">
                             </div>
+                        </div>
+                    </div>
+                    <!-- Variable Expenses Total Pill -->
+                    <div class="mt-5 pt-4 border-t border-slate-100 flex justify-end">
+                        <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-amber-50 text-amber-700 rounded-full font-semibold text-sm border border-amber-100 shadow-sm transition-all">
+                            <i data-lucide="sigma" class="w-4 h-4 opacity-70"></i>
+                            <span>Total Variable:</span>
+                            <span id="pill-variable-total">₹0.00</span>
                         </div>
                     </div>
                 </div>
 
                 <!-- Revenue & Margin Card -->
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col">
                     <h2 class="text-xl font-semibold mb-4 flex items-center gap-2 text-slate-800">
                         <i data-lucide="trending-up" class="text-emerald-500 w-5 h-5"></i> Current Revenue & Margin
                     </h2>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div class="flex flex-col gap-1.5">
-                            <label class="text-sm font-medium text-slate-700 flex items-center gap-2">
-                                <i data-lucide="indian-rupee" class="text-slate-400 w-4 h-4"></i> Revenue Generated
-                            </label>
+                            <div class="flex items-center gap-2">
+                                <label class="text-sm font-bold text-emerald-700 flex items-center gap-2">
+                                    <i data-lucide="indian-rupee" class="text-emerald-500 w-4 h-4"></i> Revenue Generated
+                                </label>
+                                <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold uppercase tracking-wide">Top Line</span>
+                            </div>
                             <div class="relative">
                                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500 font-medium">₹</div>
-                                <input type="number" id="revenue" placeholder="0.00" class="calc-input w-full rounded-lg border border-slate-200 bg-white px-3 py-2 pl-7 text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all">
+                                <input type="text" inputmode="decimal" id="revenue" placeholder="0.00" class="calc-input currency-input w-full rounded-lg border border-emerald-300 bg-emerald-50/50 px-3 py-2 pl-7 text-emerald-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all">
                             </div>
                         </div>
                         <div class="flex flex-col gap-1.5">
@@ -144,9 +173,17 @@
                                 <i data-lucide="percent" class="text-slate-400 w-4 h-4"></i> Margin % on Revenue
                             </label>
                             <div class="relative">
-                                <input type="number" id="margin" placeholder="0.0" class="calc-input w-full rounded-lg border border-slate-200 bg-white px-3 py-2 pr-8 text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all">
+                                <input type="text" inputmode="decimal" id="margin" placeholder="0.0" class="calc-input percent-input w-full rounded-lg border border-slate-200 bg-white px-3 py-2 pr-8 text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all">
                                 <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-500 font-medium">%</div>
                             </div>
+                        </div>
+                    </div>
+                    <!-- Margin Amount Pill -->
+                    <div class="mt-5 pt-4 border-t border-slate-100 flex justify-end">
+                        <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-emerald-50 text-emerald-700 rounded-full font-semibold text-sm border border-emerald-100 shadow-sm transition-all">
+                            <i data-lucide="wallet" class="w-4 h-4 opacity-70"></i>
+                            <span>Margin Amount:</span>
+                            <span id="pill-margin-total">₹0.00</span>
                         </div>
                     </div>
                 </div>
@@ -162,7 +199,7 @@
                         </label>
                         <div class="relative">
                             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500 font-medium">₹</div>
-                            <input type="number" id="target" placeholder="0.00" class="calc-input w-full rounded-lg border border-slate-200 bg-white px-3 py-2 pl-7 text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all">
+                            <input type="text" inputmode="decimal" id="target" placeholder="0.00" class="calc-input currency-input w-full rounded-lg border border-slate-200 bg-white px-3 py-2 pl-7 text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all">
                         </div>
                     </div>
                 </div>
@@ -176,7 +213,10 @@
                     <!-- Main Profit/Loss Display -->
                     <div id="status-card" class="p-6 rounded-2xl text-white shadow-lg bg-gradient-to-br from-rose-500 to-rose-600 shadow-rose-200 transition-colors duration-300">
                         <div class="flex items-center justify-between mb-4">
-                            <h3 id="status-title" class="text-lg font-medium opacity-90">Current Net Loss</h3>
+                            <div class="flex items-center gap-2">
+                                <h3 id="status-title" class="text-lg font-bold opacity-90 tracking-wide">Net Loss</h3>
+                                <span class="px-2 py-0.5 rounded border border-white/30 bg-white/10 text-[10px] font-bold uppercase tracking-wider">Bottom Line</span>
+                            </div>
                             <div id="icon-profit" class="hidden opacity-90"><i data-lucide="check-circle-2" class="w-6 h-6"></i></div>
                             <div id="icon-loss" class="opacity-90"><i data-lucide="alert-circle" class="w-6 h-6"></i></div>
                         </div>
@@ -190,21 +230,35 @@
                     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
                         <h3 class="text-lg font-semibold text-slate-800 mb-4">Financial Summary</h3>
                         <div class="space-y-4">
-                            <div class="flex justify-between items-center py-2 border-b border-slate-100">
-                                <span class="text-slate-500">Total Fixed Expenses</span>
-                                <span id="summary-fixed" class="font-semibold text-slate-700">₹0.00</span>
+                            <div class="flex justify-between items-center py-2 border-b border-slate-100 bg-emerald-50/50 px-2 rounded-lg">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-emerald-700 font-medium">Gross Revenue</span>
+                                    <span class="px-1.5 py-0.5 rounded bg-emerald-100/80 text-emerald-700 text-[10px] font-bold uppercase tracking-wide">Top Line</span>
+                                </div>
+                                <span id="summary-revenue" class="font-bold text-emerald-700">₹0.00</span>
                             </div>
-                            <div class="flex justify-between items-center py-2 border-b border-slate-100">
-                                <span class="text-slate-500">Total Variable Expenses</span>
-                                <span id="summary-variable" class="font-semibold text-slate-700">₹0.00</span>
-                            </div>
-                            <div class="flex justify-between items-center py-2 border-b border-slate-100">
-                                <span class="text-slate-500 font-medium">Total Expenses</span>
-                                <span id="summary-expenses" class="font-bold text-slate-900">₹0.00</span>
-                            </div>
-                            <div class="flex justify-between items-center py-2">
+                            <div class="flex justify-between items-center py-2 px-2">
                                 <span class="text-slate-500">Achieved Margin Amount</span>
-                                <span id="summary-margin" class="font-bold text-indigo-600">₹0.00</span>
+                                <span id="summary-margin" class="font-semibold text-indigo-600">₹0.00</span>
+                            </div>
+                            <div class="flex justify-between items-center py-2 px-2 border-b border-slate-100">
+                                <span class="text-slate-500">Total Fixed Expenses</span>
+                                <span id="summary-fixed" class="font-medium text-slate-700">₹0.00</span>
+                            </div>
+                            <div class="flex justify-between items-center py-2 px-2 border-b border-slate-100">
+                                <span class="text-slate-500">Total Variable Expenses</span>
+                                <span id="summary-variable" class="font-medium text-slate-700">₹0.00</span>
+                            </div>
+                            <div class="flex justify-between items-center py-2 px-2 border-b border-slate-200">
+                                <span class="text-rose-600 font-medium">(-) Total Expenses</span>
+                                <span id="summary-expenses" class="font-bold text-rose-600">₹0.00</span>
+                            </div>
+                            <div class="flex justify-between items-center py-3 px-2 bg-slate-50 rounded-lg border border-slate-200 mt-2">
+                                <div class="flex items-center gap-2">
+                                    <span id="summary-bottom-title" class="text-slate-800 font-bold">Net Loss</span>
+                                    <span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 text-[10px] font-bold uppercase tracking-wide">Bottom Line</span>
+                                </div>
+                                <span id="summary-bottom-line" class="font-bold text-slate-900 text-lg">₹0.00</span>
                             </div>
                         </div>
                     </div>
@@ -215,17 +269,14 @@
                             <i data-lucide="arrow-up-right" class="text-indigo-400 w-5 h-5"></i> 
                             To hit <span id="target-title-amount">₹0.00</span> Profit:
                         </h3>
-                        
                         <div class="space-y-5">
-                            <!-- Scenario 1 -->
                             <div class="bg-slate-700/50 p-4 rounded-xl border border-slate-600">
                                 <p class="text-sm text-slate-300 mb-1">Scenario 1: Keep current margin at <span id="scen1-margin-pct">0</span>%</p>
-                                <p class="text-xl font-bold text-indigo-300 overflow-hidden text-ellipsis">
-                                    Generate <span id="scen1-req-rev">₹0.00</span> in revenue
+                                <p class="text-xl font-bold text-indigo-300 overflow-hidden text-ellipsis flex items-center flex-wrap gap-2">
+                                    Generate <span id="scen1-req-rev">₹0.00</span> Revenue
+                                    <span class="px-1.5 py-0.5 rounded bg-indigo-900/50 border border-indigo-500/30 text-indigo-300 text-[10px] font-bold uppercase tracking-wide">Top Line</span>
                                 </p>
                             </div>
-
-                            <!-- Scenario 2 -->
                             <div class="bg-slate-700/50 p-4 rounded-xl border border-slate-600">
                                 <p class="text-sm text-slate-300 mb-1">Scenario 2: Keep current revenue at <span id="scen2-curr-rev">₹0.00</span></p>
                                 <p class="text-xl font-bold text-indigo-300">
@@ -245,12 +296,84 @@
     </div>
 
     <!-- Application Logic -->
+    <style>
+        /* Custom scrollbar for staff list */
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
     <script>
-        // Initialize Lucide Icons
         lucide.createIcons();
 
-        // Utility: Parse number safely
-        const parseNum = (val) => parseFloat(val) || 0;
+        // State for salary mode
+        let currentSalaryMode = 'total'; 
+
+        // Toggle Function
+        function setSalaryMode(mode) {
+            currentSalaryMode = mode;
+            const btnTotal = document.getElementById('btn-mode-total');
+            const btnDetailed = document.getElementById('btn-mode-detailed');
+            const containerTotal = document.getElementById('salary-total-container');
+            const containerDetailed = document.getElementById('salary-detailed-container');
+
+            if (mode === 'total') {
+                btnTotal.className = "px-2 py-1 rounded bg-white shadow-sm text-indigo-600 transition-all";
+                btnDetailed.className = "px-2 py-1 rounded hover:text-slate-700 transition-all";
+                containerTotal.classList.remove('hidden');
+                containerDetailed.classList.add('hidden');
+                containerDetailed.classList.remove('flex');
+            } else {
+                btnTotal.className = "px-2 py-1 rounded hover:text-slate-700 transition-all";
+                btnDetailed.className = "px-2 py-1 rounded bg-white shadow-sm text-indigo-600 transition-all";
+                containerTotal.classList.add('hidden');
+                containerDetailed.classList.remove('hidden');
+                containerDetailed.classList.add('flex');
+                
+                // Add one row if it's completely empty
+                if(document.getElementById('staff-list').children.length === 0) {
+                    addStaffRow();
+                }
+            }
+            calculate(); 
+        }
+
+        // Dynamic Staff Rows
+        function addStaffRow() {
+            const list = document.getElementById('staff-list');
+            const row = document.createElement('div');
+            row.className = 'flex gap-2 items-center staff-row group';
+            row.innerHTML = `
+                <input type="text" placeholder="Name/Role" class="w-2/5 rounded-md border border-slate-200 bg-white px-2 py-1.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500/20 transition-all">
+                <div class="relative w-3/5">
+                    <div class="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none text-slate-500 font-medium text-xs">₹</div>
+                    <input type="text" inputmode="decimal" placeholder="0.00" class="calc-input currency-input staff-salary-input w-full rounded-md border border-slate-200 bg-white px-2 py-1.5 pl-5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500/20 transition-all">
+                </div>
+                <button type="button" onclick="removeStaffRow(this)" class="text-slate-400 hover:text-rose-500 transition-colors p-1 flex-shrink-0" title="Remove">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+                </button>
+            `;
+            list.appendChild(row);
+            
+            // Attach format listener to the new input
+            const newSalaryInput = row.querySelector('.staff-salary-input');
+            newSalaryInput.addEventListener('input', (e) => handleNumberInput(e, true));
+        }
+
+        function removeStaffRow(btn) {
+            btn.closest('.staff-row').remove();
+            calculate();
+        }
+
+        // Add initial row for the detailed view
+        addStaffRow();
+
+        // Utility: Parse number safely (removes commas)
+        const parseNum = (val) => {
+            if (!val) return 0;
+            const cleanStr = String(val).replace(/,/g, '');
+            return parseFloat(cleanStr) || 0;
+        };
 
         // Utility: Format to Indian Rupees
         const formatCurrency = (amount) => {
@@ -261,12 +384,46 @@
             }).format(amount);
         };
 
-        // Main calculation and DOM update function
+        // Auto-format Inputs with Commas
+        function handleNumberInput(e, isCurrency) {
+            let rawValue = e.target.value.replace(/[^0-9.]/g, '');
+            
+            let parts = rawValue.split('.');
+            if (parts.length > 2) {
+                parts = [parts[0], parts.slice(1).join('')];
+            }
+
+            if (parts[0] !== '' && isCurrency) {
+                parts[0] = parseInt(parts[0], 10).toLocaleString('en-IN');
+            }
+
+            e.target.value = parts.join('.');
+            calculate();
+        }
+
+        // Attach listeners to static inputs
+        document.querySelectorAll('.currency-input:not(.staff-salary-input)').forEach(input => {
+            input.addEventListener('input', (e) => handleNumberInput(e, true));
+        });
+        document.querySelectorAll('.percent-input').forEach(input => {
+            input.addEventListener('input', (e) => handleNumberInput(e, false));
+        });
+
+        // Main calculation logic
         function calculate() {
-            // 1. Get Input Values
             const rent = parseNum(document.getElementById('rent').value);
-            const salary = parseNum(document.getElementById('salary').value);
             const internet = parseNum(document.getElementById('internet').value);
+            
+            // Salary calculation based on selected mode
+            let salary = 0;
+            if (currentSalaryMode === 'total') {
+                salary = parseNum(document.getElementById('salary').value);
+            } else {
+                const staffInputs = document.querySelectorAll('.staff-salary-input');
+                staffInputs.forEach(input => {
+                    salary += parseNum(input.value);
+                });
+            }
             
             const electricity = parseNum(document.getElementById('electricity').value);
             const stationary = parseNum(document.getElementById('stationary').value);
@@ -276,72 +433,71 @@
             const marginPct = parseNum(document.getElementById('margin').value);
             const target = parseNum(document.getElementById('target').value);
 
-            // 2. Perform Calculations
+            // Calculations
             const totalFixed = rent + salary + internet;
             const totalVariable = electricity + stationary + misc;
             const totalExpenses = totalFixed + totalVariable;
 
             const marginAmount = revenue * (marginPct / 100);
-            const currentProfit = marginAmount - totalExpenses;
+            const currentProfit = marginAmount - totalExpenses; 
             const isProfitable = currentProfit >= 0;
 
-            // Target Calculations
             const requiredRevenue = marginPct > 0 ? (totalExpenses + target) / (marginPct / 100) : 0;
             const requiredMargin = revenue > 0 ? ((totalExpenses + target) / revenue) * 100 : 0;
             const requiredMarginChange = requiredMargin - marginPct;
 
-            // 3. Update DOM Elements
-            
-            // Status Card UI (Profit vs Loss styling)
+            // Update Card Pills
+            document.getElementById('pill-fixed-total').innerText = formatCurrency(totalFixed);
+            document.getElementById('pill-variable-total').innerText = formatCurrency(totalVariable);
+            document.getElementById('pill-margin-total').innerText = formatCurrency(marginAmount);
+
+            // Update Main Dashboard
             const statusCard = document.getElementById('status-card');
             const statusTitle = document.getElementById('status-title');
             const iconProfit = document.getElementById('icon-profit');
             const iconLoss = document.getElementById('icon-loss');
             const mainAmount = document.getElementById('main-amount');
             const statusMessage = document.getElementById('status-message');
+            const summaryBottomTitle = document.getElementById('summary-bottom-title');
 
             mainAmount.innerText = formatCurrency(Math.abs(currentProfit));
 
             if (isProfitable && (currentProfit > 0 || revenue > 0)) {
-                // Profitable State
                 statusCard.className = "p-6 rounded-2xl text-white shadow-lg bg-gradient-to-br from-emerald-500 to-emerald-600 shadow-emerald-200 transition-colors duration-300";
-                statusTitle.innerText = "Current Net Profit";
+                statusTitle.innerText = "Net Profit";
+                summaryBottomTitle.innerText = "Net Profit";
                 iconProfit.classList.remove('hidden');
                 iconLoss.classList.add('hidden');
             } else {
-                // Loss / Default State
                 statusCard.className = "p-6 rounded-2xl text-white shadow-lg bg-gradient-to-br from-rose-500 to-rose-600 shadow-rose-200 transition-colors duration-300";
-                statusTitle.innerText = "Current Net Loss";
+                statusTitle.innerText = "Net Loss";
+                summaryBottomTitle.innerText = "Net Loss";
                 iconProfit.classList.add('hidden');
                 iconLoss.classList.remove('hidden');
             }
 
-            // Status Message
             if (isProfitable && currentProfit > 0) {
-                statusMessage.innerHTML = `Great job! Your margin amount (${formatCurrency(marginAmount)}) is <strong>above</strong> your total expenses (${formatCurrency(totalExpenses)}).`;
+                statusMessage.innerHTML = `Great job! Your margin amount (${formatCurrency(marginAmount)}) easily covers your total expenses (${formatCurrency(totalExpenses)}).`;
             } else if (revenue > 0 || totalExpenses > 0) {
                 statusMessage.innerHTML = `Warning: Your margin amount (${formatCurrency(marginAmount)}) is <strong>below</strong> your total expenses (${formatCurrency(totalExpenses)}).`;
             } else {
                 statusMessage.innerHTML = `Enter your financial data to see profitability.`;
             }
 
-            // Summary Metrics Updates
+            document.getElementById('summary-revenue').innerText = formatCurrency(revenue);
             document.getElementById('summary-fixed').innerText = formatCurrency(totalFixed);
             document.getElementById('summary-variable').innerText = formatCurrency(totalVariable);
             document.getElementById('summary-expenses').innerText = formatCurrency(totalExpenses);
             document.getElementById('summary-margin').innerText = formatCurrency(marginAmount);
+            document.getElementById('summary-bottom-line').innerText = formatCurrency(Math.abs(currentProfit));
+            document.getElementById('summary-bottom-line').className = isProfitable && currentProfit > 0 ? "font-bold text-emerald-600 text-lg" : "font-bold text-rose-600 text-lg";
 
-            // Target Goal Card Updates
             const targetCard = document.getElementById('target-card');
             if (target > 0) {
                 targetCard.classList.remove('hidden');
                 document.getElementById('target-title-amount').innerText = formatCurrency(target);
-                
-                // Scenario 1
                 document.getElementById('scen1-margin-pct').innerText = marginPct || 0;
                 document.getElementById('scen1-req-rev').innerText = formatCurrency(requiredRevenue);
-                
-                // Scenario 2
                 document.getElementById('scen2-curr-rev').innerText = formatCurrency(revenue);
                 document.getElementById('scen2-req-margin').innerText = requiredMargin.toFixed(2);
                 
@@ -361,15 +517,7 @@
             }
         }
 
-        // 4. Attach Event Listeners to all inputs
-        const inputs = document.querySelectorAll('.calc-input');
-        inputs.forEach(input => {
-            input.addEventListener('input', calculate);
-        });
-
-        // Initial Calculation to set zero states on load
         calculate();
-
     </script>
 </body>
 </html>
