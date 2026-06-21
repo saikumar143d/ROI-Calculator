@@ -310,4 +310,66 @@
                 iconLoss.classList.add('hidden');
             } else {
                 // Loss / Default State
-                statusCard.className = "p-6 rounded-2xl text-white shadow-lg bg-gradient-to-br from-rose-500 to-rose-600 shadow-rose-200 transition-colors duration-3
+                statusCard.className = "p-6 rounded-2xl text-white shadow-lg bg-gradient-to-br from-rose-500 to-rose-600 shadow-rose-200 transition-colors duration-300";
+                statusTitle.innerText = "Current Net Loss";
+                iconProfit.classList.add('hidden');
+                iconLoss.classList.remove('hidden');
+            }
+
+            // Status Message
+            if (isProfitable && currentProfit > 0) {
+                statusMessage.innerHTML = `Great job! Your margin amount (${formatCurrency(marginAmount)}) is <strong>above</strong> your total expenses (${formatCurrency(totalExpenses)}).`;
+            } else if (revenue > 0 || totalExpenses > 0) {
+                statusMessage.innerHTML = `Warning: Your margin amount (${formatCurrency(marginAmount)}) is <strong>below</strong> your total expenses (${formatCurrency(totalExpenses)}).`;
+            } else {
+                statusMessage.innerHTML = `Enter your financial data to see profitability.`;
+            }
+
+            // Summary Metrics Updates
+            document.getElementById('summary-fixed').innerText = formatCurrency(totalFixed);
+            document.getElementById('summary-variable').innerText = formatCurrency(totalVariable);
+            document.getElementById('summary-expenses').innerText = formatCurrency(totalExpenses);
+            document.getElementById('summary-margin').innerText = formatCurrency(marginAmount);
+
+            // Target Goal Card Updates
+            const targetCard = document.getElementById('target-card');
+            if (target > 0) {
+                targetCard.classList.remove('hidden');
+                document.getElementById('target-title-amount').innerText = formatCurrency(target);
+                
+                // Scenario 1
+                document.getElementById('scen1-margin-pct').innerText = marginPct || 0;
+                document.getElementById('scen1-req-rev').innerText = formatCurrency(requiredRevenue);
+                
+                // Scenario 2
+                document.getElementById('scen2-curr-rev').innerText = formatCurrency(revenue);
+                document.getElementById('scen2-req-margin').innerText = requiredMargin.toFixed(2);
+                
+                const scen2ChangeContainer = document.getElementById('scen2-change-container');
+                const scen2ChangeVal = document.getElementById('scen2-change-val');
+                
+                if (revenue > 0) {
+                    scen2ChangeContainer.classList.remove('hidden');
+                    const sign = requiredMarginChange > 0 ? '+' : '';
+                    scen2ChangeVal.innerText = `${sign}${requiredMarginChange.toFixed(2)}%`;
+                    scen2ChangeVal.className = requiredMarginChange > 0 ? 'text-rose-400' : 'text-emerald-400';
+                } else {
+                    scen2ChangeContainer.classList.add('hidden');
+                }
+            } else {
+                targetCard.classList.add('hidden');
+            }
+        }
+
+        // 4. Attach Event Listeners to all inputs
+        const inputs = document.querySelectorAll('.calc-input');
+        inputs.forEach(input => {
+            input.addEventListener('input', calculate);
+        });
+
+        // Initial Calculation to set zero states on load
+        calculate();
+
+    </script>
+</body>
+</html>
